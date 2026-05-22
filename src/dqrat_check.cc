@@ -367,6 +367,7 @@ namespace DQRATCheck {
 		// of a size-1 candidate is unreachable (the sole literal is the universal
 		// pivot, so UR succeeds in the caller).
 		CRef cref_of_lits = dqbf.constraint_database.retrieveSortedConstraint(lits);
+		std::unordered_set<CRef> reachable = dqbf.constraint_database.reachableClauses(pivot, lits);
 		bool is_rat = true;
 		for (CRef cref : dqbf.constraint_database.getOcc(~pivot)) {
 
@@ -374,10 +375,9 @@ namespace DQRATCheck {
 			if (constraint.isMarked()) {
 				continue;
 			}
-			// check if disconnected
-			// if !check_pathC(pivot, lits, cref){ //need to make check_pathC(u,original_clause, target_clause) can use Dpure of Drrs if easier/fatsre
-			// rest of check...
-			if (dqbf.constraint_database.check_pathC(pivot, lits, lits.size(), cref)|| cref==cref_of_lits ){
+			// Side clause is relevant if it is reachable from the pivot via a
+			// u-pure path, or if it is the candidate clause itself.
+			if (reachable.count(cref) || cref == cref_of_lits) {
 
 				std::function<bool(Literal)> isouter = [pivot, this] (Literal l) -> bool {
 					return l != ~pivot && dqbf.is_var_outer_of_univar(var(l), var(pivot));

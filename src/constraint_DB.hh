@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 #include <algorithm>
 #include "solver_types.hh"
 #include "constraint.hh"
@@ -64,7 +65,7 @@ namespace DQRATCheck {
 			void deleteClause(CRef cref);
 			bool deleteUnit(Literal l);
 			
-			bool check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target);
+			std::unordered_set<CRef> reachableClauses(Literal l, const std::vector<Literal>& lits);
 
 		protected:
 			void relocConstraintReferences();

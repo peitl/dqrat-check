@@ -2,6 +2,7 @@
 #define dependency_manager_upure_hh
 
 #include "dependency_manager.hh"
+#include <unordered_set>
 
 namespace DQRATCheck {
 
@@ -16,7 +17,7 @@ namespace DQRATCheck {
 			void getDeps(Variable v);
 			void addVariable(bool);
 			void notifyStart();
-			bool check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target);
+			std::unordered_set<CRef> reachableClauses(Literal l, const std::vector<Literal>& lits) override;
 
 		protected:
 			DQBF& dqbf;

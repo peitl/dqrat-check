@@ -205,8 +205,8 @@ namespace DQRATCheck {
 	}
 
 
-	bool ConstraintDB::check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target) {
-		return dependency_manager->check_pathC(l, lits, num_lits_vec, target);
+	std::unordered_set<CRef> ConstraintDB::reachableClauses(Literal l, const std::vector<Literal>& lits) {
+		return dependency_manager->reachableClauses(l, lits);
 	}
 
 }
