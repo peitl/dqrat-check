@@ -34,6 +34,10 @@ namespace DQRATCheck {
 		dependency_manager->addVariable(is_existential);
 	}
 
+	// Return-value convention for this method:
+	//   CRef_Undef        -- formula is UNSAT (empty clause, or unit propagation derived a conflict)
+	//   CRef_ShortClause  -- size-1 clause was registered in unit_count; no allocator-backed reference
+	//   any other value   -- real CRef into the allocator for a size>=2 clause
 	CRef ConstraintDB::addConstraint(vector<Literal>& literals) {
 		//std::cout << "adding " << literals;
 		// TODO figure out how exactly independencies can be preserved
@@ -47,6 +51,9 @@ namespace DQRATCheck {
 		}
 		for (Variable u : dqbf.union_of(exi)) {
 			dependency_manager->makeIndependenciesUnknown(u);
+		}
+		if (literals.size() == 1) {
+			return propagator.addUnit(literals[0]) ? CRef_ShortClause : CRef_Undef;
 		}
 		CRef constraint_reference = constraints.alloc(literals);
 		constraint_list.push_back(constraint_reference);
@@ -156,6 +163,9 @@ namespace DQRATCheck {
 		for (std::vector<CRef>::const_reverse_iterator rit = occ_rbegin(least_occ_lit);
 				rit != occ_rend(least_occ_lit); rit++) {
 			Constraint& clause = getConstraint(*rit);
+			if (clause.isMarked()) {
+				continue;
+			}
 			if (clause.size() == literals.size()) {
 				bool equal = true;
 				for (Literal lit : clause) {
@@ -173,13 +183,30 @@ namespace DQRATCheck {
 		return CRef_Undef;
 	}
 
+	bool ConstraintDB::deleteUnit(Literal l) {
+		return propagator.deleteUnit(l);
+	}
+
 	void ConstraintDB::deleteClause(CRef cref) {
-		getConstraint(cref).mark();
+		Constraint& constraint = getConstraint(cref);
+		// Invariant from updateWatchedLiterals: if this clause is the reason for
+		// any variable's assignment, that variable is var(constraint[0]).
+		Variable v0 = var(constraint[0]);
+		bool was_reason = propagator.assigned(v0) && propagator.reasons[v0] == cref;
+		constraint.mark();
+		if (was_reason) {
+			propagator.reset_and_repropagate_units();
+		}
 		num_del_cons++;
 		if (num_del_cons > DELETION_THRESHOLD) {
 			relocAll();
 			num_del_cons = 0;
 		}
+	}
+
+
+	bool ConstraintDB::check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target) {
+		return dependency_manager->check_pathC(l, lits, num_lits_vec, target);
 	}
 
 }

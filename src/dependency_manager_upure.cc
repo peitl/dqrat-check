@@ -98,6 +98,9 @@ namespace DQRATCheck {
 					return true;
 				}
 				Constraint& clause = dqbf.constraint_database.getConstraint(*occit);
+				if (clause.isMarked()) {
+					continue;
+				}
 				bool clause_has_posl = false; //we actually flip things here the pure path is in negative u to the negative existential
 				for (Literal lit : clause) {
 					if (lit == l) {
@@ -194,6 +197,9 @@ namespace DQRATCheck {
 					occit++) {
 				//auto fel_ref = first_entry_literal.find(*occit);
 				Constraint& clause = dqbf.constraint_database.getConstraint(*occit);
+				if (clause.isMarked()) {
+					continue;
+				}
 				bool clause_has_negl = false;
 				for (Literal lit : clause) {
 					if (lit == negl) {

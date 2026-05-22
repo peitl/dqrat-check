@@ -8,7 +8,9 @@ namespace DQRATCheck {
 	   	trail(vector<vector<Literal>>(1)),
 		constraint_database(constraint_database),
 		constraints_watched_by(vector<vector<CRef>>(2)),
-		occurrences_of(vector<vector<CRef>>(2)) {}
+		occurrences_of(vector<vector<CRef>>(2)),
+		unit_count(),
+		reasons() {}
 
 	CRef WatchedLiteralPropagator::propagate() {
 		while (!propagation_queue.empty()) {
@@ -52,16 +54,34 @@ namespace DQRATCheck {
 		Constraint& constraint = constraint_database.getConstraint(constraint_reference);
 		if (constraint.size() == 0) {
 			return false;
-		} else if (constraint.size() == 1) {
-			// TODO make sure that unit constraints are delete-able
-			enqueue(constraint[0]);
-			return propagate() == CRef_Undef;
 		} else {
 			constraints_watched_by[toInt(constraint[0])].push_back(constraint_reference);
 			constraints_watched_by[toInt(constraint[1])].push_back(constraint_reference);
 			bool watcher_changed;
 			return updateWatchedLiterals(constraint_database.getConstraint(constraint_reference), constraint_reference, watcher_changed) && propagate();
 		}
+	}
+
+	// Register a size-1 clause. The clause is not stored in the allocator or in
+	// occurrence lists; only unit_count reflects it. Returns false iff unit
+	// propagation derives a conflict.
+	bool WatchedLiteralPropagator::addUnit(Literal l) {
+		unit_count[l]++;
+		enqueue(l);
+		return propagate() == CRef_Undef;
+	}
+
+	// Delete one occurrence of the size-1 clause asserting l. Returns false iff
+	// no such unit was registered. On success rebuilds the trail from the
+	// remaining units; a post-reset conflict would indicate an internal bug
+	// (deletion cannot introduce UNSAT) and is ignored.
+	bool WatchedLiteralPropagator::deleteUnit(Literal l) {
+		if (unit_count[l] == 0) {
+			return false;
+		}
+		unit_count[l]--;
+		reset_and_repropagate_units();
+		return true;
 	}
 
 	void WatchedLiteralPropagator::relocConstraintReferences() {
@@ -117,7 +137,7 @@ namespace DQRATCheck {
 			}
 
 			if (assigned(var(constraint[1]))) {
-				enqueue(constraint[0]);
+				enqueue(constraint[0], constraint_reference);
 			}
 		}
 
@@ -128,13 +148,29 @@ namespace DQRATCheck {
 	// TODO change to accept reason, put on propagation queue, create new decision level if necessary
 	// TODO do we need decision levels? Do we want partial backtracks?
 	// potential benefits: vivification, saved work on similar RUPs
-	void WatchedLiteralPropagator::enqueue(Literal l) {
+	void WatchedLiteralPropagator::enqueue(Literal l, CRef reason) {
 		//std::cout << "enqueuing " << constraint_database.dqbf.externalize(l) << std::endl;
 		Variable lv = var(l);
+		reasons[lv] = reason;
 		value[lv-1] = sign(l);
 		is_assigned[lv-1] = true;
 		trail.back().push_back(l);
 		propagation_queue.push_back(l);
+	}
+
+
+	CRef WatchedLiteralPropagator::reset_and_repropagate_units() {
+		backtrack_before(0);
+		new_decision_level();
+		propagation_queue.clear();
+		// TODO add an iterator to LiteralIndexedTable so this loop can use range-for
+		for (unsigned lit_int = Min_Literal_Int; lit_int < unit_count.raw_size(); lit_int++) {
+			Literal l = toLiteral(lit_int);
+			if (unit_count[l] > 0) {
+				enqueue(l);
+			}
+		}
+		return propagate();
 	}
 
 

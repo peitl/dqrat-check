@@ -5,6 +5,7 @@
 #include "propagator.hh"
 #include "solver_types.hh"
 #include "constraint.hh"
+#include "indexed_table.hh"
 
 using std::vector;
 
@@ -21,14 +22,17 @@ namespace DQRATCheck {
     virtual void addVariable();
     virtual CRef propagate();
     virtual bool addConstraint(CRef constraint_reference);
+    bool addUnit(Literal l);
+    bool deleteUnit(Literal l);
     virtual void notifyAssigned(Literal l);
     virtual void notifyBacktrack(uint32_t decision_level_before);
     virtual void relocConstraintReferences();
     virtual bool satisfied(Literal literal);
-	virtual void enqueue(Literal literal);
+	virtual void enqueue(Literal literal, CRef reason = CRef_Undef);
 	virtual bool assigned(Variable v);
 
 	void new_decision_level();
+	CRef reset_and_repropagate_units();
 	inline void backtrack_before(unsigned int decision_level) {
 		while (trail.size() > decision_level) {
 			for (auto it = trail.back().rbegin(); it != trail.back().rend(); it++) {
@@ -76,6 +80,9 @@ namespace DQRATCheck {
     vector<Literal> propagation_queue;
     vector<vector<CRef>> constraints_watched_by;
 	vector<vector<CRef>> occurrences_of;
+	LiteralIndexedTable<uint32_t> unit_count;
+	// reasons[v] is only meaningful when is_assigned[v]; enqueue() always writes it before assignment.
+	VariableIndexedTable<CRef> reasons;
     //vector<vector<WatchedRecord>> constraints_watched_by;
     //vector<CRef> constraints_without_two_watchers;
 
@@ -87,6 +94,8 @@ namespace DQRATCheck {
       constraints_watched_by.emplace_back();
       //occurrences_of.emplace_back();
       //occurrences_of.emplace_back();
+	  unit_count.addVariable();
+	  reasons.addVariable();
 	  is_assigned.push_back(false);
 	  value.push_back(false);
   }

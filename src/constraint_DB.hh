@@ -57,14 +57,14 @@ namespace DQRATCheck {
 			inline bool assigned(Variable v) { return propagator.assigned(v); };
 			inline bool satisfied(Literal l) { return propagator.satisfied(l); };
 			inline void enqueue(Literal l) { return propagator.enqueue(l); };
+			inline bool has_unit(Literal l) { return propagator.unit_count[l] > 0; };
 			inline vector<CRef>& getOcc(Literal l) { return occurrences_of[toInt(l)]; };
 
 			void universally_reduce(vector<Literal>& literals, bool clear_independencies = false);
 			void deleteClause(CRef cref);
+			bool deleteUnit(Literal l);
 			
-			inline bool check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target) {
-				return dependency_manager->check_pathC(l, lits, num_lits_vec, target);
-			}
+			bool check_pathC(Literal l, const vector<Literal>& lits, size_t num_lits_vec, CRef target);
 
 		protected:
 			void relocConstraintReferences();

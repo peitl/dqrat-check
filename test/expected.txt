@@ -1,0 +1,8 @@
+test_01_ldq-unsound FAILED
+test_02_propositionally_unsat VERIFIED
+test_03_UP_unsat VERIFIED
+test_04_propositional_drat UNKNOWN
+test_05_ex2_BCJ14_Thm7 VERIFIED
+test_06_fork VERIFIED
+test_07_del_unit FAILED
+test_08_del_nonunit UNKNOWN

@@ -72,6 +72,12 @@ namespace DQRATCheck {
 	  int numeric_token;
 	  uint32_t line_ctr = 0;
 	  while (ifs >> token) {
+		  if (token == "c") {
+			  // comment line — skip to end of line
+			  std::string rest;
+			  std::getline(ifs, rest);
+			  continue;
+		  }
 		  line_ctr++;
 		  //std::cout << "line " << line_ctr << std::endl;
 		  if (token == "a") {
@@ -150,12 +156,20 @@ namespace DQRATCheck {
 			  // delete clause
 			  scanClause(ifs, lits);
 			  sort(lits.begin(), lits.end());
-			  CRef cref = dqbf.constraint_database.retrieveSortedConstraint(lits);
-			  if (cref == CRef_Undef) {
-				  report = {FAILED, line_ctr, {LOCATE, DEL}, {}};
-				  break;
+			  // Size-1 clauses are stored only in unit_count; route deletion accordingly.
+			  if (lits.size() == 1) {
+				  if (!dqbf.constraint_database.deleteUnit(lits[0])) {
+					  report = {FAILED, line_ctr, {LOCATE, DEL}, {}};
+					  break;
+				  }
+			  } else {
+				  CRef cref = dqbf.constraint_database.retrieveSortedConstraint(lits);
+				  if (cref == CRef_Undef) {
+					  report = {FAILED, line_ctr, {LOCATE, DEL}, {}};
+					  break;
+				  }
+				  dqbf.constraint_database.deleteClause(cref);
 			  }
-			  dqbf.constraint_database.deleteClause(cref);
 		  } else if (token == "u") {
 			  // UR or DQRATU (same letter as used by the QRAT spec)
 			  scanClause(ifs, lits);
@@ -166,8 +180,15 @@ namespace DQRATCheck {
 				  break;
 			  }
 			  sort(lits.begin(), lits.end());
-			  CRef cref = dqbf.constraint_database.retrieveSortedConstraint(lits);
-			  if (cref == CRef_Undef) {
+			  // Size-1 clauses live only in unit_count; check existence there.
+			  // Larger clauses still resolve via retrieveSortedConstraint.
+			  bool found;
+			  if (lits.size() == 1) {
+				  found = dqbf.constraint_database.has_unit(lits[0]);
+			  } else {
+				  found = (dqbf.constraint_database.retrieveSortedConstraint(lits) != CRef_Undef);
+			  }
+			  if (!found) {
 				  report = {FAILED, line_ctr, {LOCATE, UR}, {}};
 				  break;
 			  }
@@ -308,6 +329,9 @@ namespace DQRATCheck {
 			CRef blocker = CRef_Undef;
 			for (CRef cref : dqbf.constraint_database.getOcc(~lits[0])) {
 				Constraint& constraint = dqbf.constraint_database.getConstraint(cref);
+				if (constraint.isMarked()) {
+					continue;
+				}
 				std::function<bool(Literal)> isouter = [&lits, this] (Literal l) -> bool {
 					return l != ~lits[0] && dqbf.is_var_outer_of_exivar(var(l), var(lits[0]));
 				};
@@ -339,11 +363,17 @@ namespace DQRATCheck {
 			return true;
 		}
 
+		// lits.size() >= 2 here: DQRATU is only attempted when universal reduction
+		// of a size-1 candidate is unreachable (the sole literal is the universal
+		// pivot, so UR succeeds in the caller).
 		CRef cref_of_lits = dqbf.constraint_database.retrieveSortedConstraint(lits);
 		bool is_rat = true;
 		for (CRef cref : dqbf.constraint_database.getOcc(~pivot)) {
 
 			Constraint& constraint = dqbf.constraint_database.getConstraint(cref);
+			if (constraint.isMarked()) {
+				continue;
+			}
 			// check if disconnected
 			// if !check_pathC(pivot, lits, cref){ //need to make check_pathC(u,original_clause, target_clause) can use Dpure of Drrs if easier/fatsre
 			// rest of check...

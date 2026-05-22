@@ -32,6 +32,9 @@ namespace DQRATCheck {
 
 typedef RegionAllocator<uint32_t>::Ref CRef;
 const CRef CRef_Undef = RegionAllocator<uint32_t>::Ref_Undef;
+// Sentinel for addConstraint when a size-1 clause is registered only in unit_count
+// (no allocator-backed reference exists). Distinct from CRef_Undef, which means UNSAT.
+const CRef CRef_ShortClause = RegionAllocator<uint32_t>::Ref_Undef - 1;
 
 typedef int32_t Variable;
 typedef int8_t lbool;
