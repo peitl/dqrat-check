@@ -6,3 +6,4 @@ test_05_ex2_BCJ14_Thm7 VERIFIED
 test_06_fork VERIFIED
 test_07_del_unit FAILED
 test_08_del_nonunit UNKNOWN
+test_09_tautology_UR UNKNOWN

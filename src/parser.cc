@@ -156,19 +156,13 @@ namespace DQRATCheck {
 				}
 				clauses_seen++;
 				sort(temp_clause.begin(), temp_clause.end());
-				bool tautological = false;
-				for (unsigned i = 1; i < temp_clause.size(); i++) {
-					if (temp_clause[i] == ~temp_clause[i-1]) {
-						// Tautological clause, do not add.
-						tautological = true;
-						break;
-					}
-				}
-				if (!tautological) {
-					if (dqbf.addConstraint(temp_clause) == CRef_Undef) {
-						std::cout << "formula unsat by unit propagation after clause " << clauses_seen << std::endl;;
-						return false;
-					}
+				/* Tautological clauses are kept, not dropped: UR rejects them on a
+				   tautological pivot (dqrat_check.cc), but DQRATU can soundly reduce
+				   them (justified by RUP), and dropping would make Del/UR/DQRATU
+				   lookups fail. RUP is equivalent with or without them present. */
+				if (dqbf.addConstraint(temp_clause) == CRef_Undef) {
+					std::cout << "formula unsat by unit propagation after clause " << clauses_seen << std::endl;;
+					return false;
 				}
 				getline(ifs, line);
 			} while ((&ifs != &std::cin || clauses_seen < num_clauses) && ifs >> literal);
