@@ -3,6 +3,7 @@
 
 #include "solver_types.hh"
 #include <algorithm>
+#include <unordered_set>
 
 namespace DQRATCheck {
   
@@ -17,6 +18,10 @@ namespace DQRATCheck {
 		virtual void addVariable(bool is_existential) = 0;
 		virtual void notifyStart() = 0;
 		virtual void getDeps(Variable v) = 0;
+		// Returns the set of clauses reachable from `l` under the scheme's
+		// connectivity rules, used to discharge DQRAT-U side conditions.
+		// Precondition: `l` is universal.
+		virtual std::unordered_set<CRef> reachableClauses(Literal l, const std::vector<Literal>& lits) = 0;
 
 		// will calculate resolution paths if necessary
 		inline bool notDependsOn(Variable of, Variable on) {

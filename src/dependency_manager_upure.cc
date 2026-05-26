@@ -49,6 +49,64 @@ namespace DQRATCheck {
 		//checker.solver_statistics.time_spent_computing_depscheme += clock()-t;
 	}
 
+	// Precondition: `l` is universal.
+	std::unordered_set<CRef> DependencyManagerUPure::reachableClauses(Literal l, const std::vector<Literal>& lits) {
+		uint32_t num_lits = dqbf.get_max_var() * 2 + 2;
+		Variable lvar = var(l);
+
+		vector<bool> explored(num_lits, false);
+		std::unordered_set<CRef> reached;
+		std::stack<Literal> landing_literals;
+
+		for (Literal e : lits) {
+			Variable evar = var(e);
+			if (dqbf.is_var_exists(evar) && dqbf.contains(lvar, dqbf.depset[evar])) {
+				landing_literals.push(~e);
+			}
+		}
+
+		while (!landing_literals.empty()) {
+			Literal current_lit = landing_literals.top();
+			landing_literals.pop();
+			if (explored[toInt(current_lit)]) {
+				continue;
+			}
+			explored[toInt(current_lit)] = true;
+
+			for (CRef cref : dqbf.constraint_database.getOcc(current_lit)) {
+				Constraint& clause = dqbf.constraint_database.getConstraint(cref);
+				if (clause.isMarked()) {
+					continue;
+				}
+				reached.insert(cref);
+				bool breaks_purity = false;
+				for (Literal lit : clause) {
+					if (lit == l) {
+						breaks_purity = true;
+						break;
+					}
+				}
+				if (breaks_purity) {
+					continue;
+				}
+				for (Literal lit : clause) {
+					if (lit == current_lit) {
+						continue;
+					}
+					if (explored[toInt(~lit)]) {
+						continue;
+					}
+					Variable litvar = var(lit);
+					if (dqbf.is_var_exists(litvar) && dqbf.contains(lvar, dqbf.depset[litvar])) {
+						landing_literals.push(~lit);
+					}
+				}
+			}
+		}
+
+		return reached;
+	}
+
 	vector<bool> DependencyManagerUPure::getReachable(Literal l) {
 		/* TODO optimizations?
 		 *
@@ -97,6 +155,9 @@ namespace DQRATCheck {
 					occit++) {
 				//auto fel_ref = first_entry_literal.find(*occit);
 				Constraint& clause = dqbf.constraint_database.getConstraint(*occit);
+				if (clause.isMarked()) {
+					continue;
+				}
 				bool clause_has_negl = false;
 				for (Literal lit : clause) {
 					if (lit == negl) {
