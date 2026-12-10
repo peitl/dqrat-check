@@ -52,8 +52,9 @@ namespace DQRATCheck {
 	void DQBF::addDependency(Variable of, Variable on) {
 		if (is_existential[of]) {
 			if (is_existential[on]) {
+				// depending on an existential means depending on its dependencies
 				for (Variable u : depset[on]) {
-					depset[on].insert(u);
+					depset[of].insert(u);
 				}
 			} else {
 				depset[of].insert(on);

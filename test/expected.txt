@@ -10,3 +10,4 @@ test_09_tautology_UR UNKNOWN
 test_10_exists_after_forall_crash VERIFIED
 test_11_depset_names_unsound FAILED
 test_12_dline_names_unsound FAILED
+test_13_extension_depends_on_existential UNKNOWN

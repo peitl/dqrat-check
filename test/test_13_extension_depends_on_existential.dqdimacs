@@ -1,0 +1,7 @@
+c extension variable 3 declared to depend on the existential 2 (e 3 2 0), so it depends on 1;
+c its definition 3 <-> 2 is blocked on 3, every line is valid, no refutation: UNKNOWN
+c (FAILED while addDependency copied 2's dependencies into 2 instead of 3)
+p cnf 2 1
+a 1 0
+e 2 0
+1 2 0
