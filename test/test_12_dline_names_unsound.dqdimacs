@@ -1,0 +1,7 @@
+c B15 via a d line: same as test_11, dependency given explicitly
+p cnf 3 2
+e 3 0
+a 1 0
+d 2 1 0
+1 -2 0
+-1 2 0

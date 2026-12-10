@@ -88,13 +88,18 @@ namespace DQRATCheck {
 				if (var_conversion_map[new_exi] != 0) {
 					duplicate_variable_error(new_exi);
 				}
+				// dependency sets hold internal variables, like everything in dqbf
 				vector<Variable> dependency_set;
 				ifs >> current_var;
 				while (current_var != 0) {
 					if (current_var < 0 || current_var > max_var) {
 						variable_out_of_bounds_error(current_var);
 					}
-					dependency_set.push_back(current_var);
+					Variable dep = var_conversion_map[current_var];
+					if (dep == 0 || dqbf.is_var_exists(dep)) {
+						undeclared_dependency_error(current_var);
+					}
+					dependency_set.push_back(dep);
 					ifs >> current_var;
 				}
 				var_conversion_map[new_exi] = dqbf.addVarExists(new_exi, dependency_set);
@@ -121,8 +126,9 @@ namespace DQRATCheck {
 					duplicate_variable_error(current_var);
 				}
 				if (current_qtype == QTYPE_FORALL) {
-					all_universals_so_far.push_back(current_var);
 					var_conversion_map[current_var] = dqbf.addVarForall(current_var);
+					// internal name: dependency sets hold internal variables
+					all_universals_so_far.push_back(var_conversion_map[current_var]);
 				} else if (current_qtype == QTYPE_EXISTS) {
 					var_conversion_map[current_var] = dqbf.addVarExists(current_var, all_universals_so_far);
 				}

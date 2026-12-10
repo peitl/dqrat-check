@@ -1,0 +1,7 @@
+c B15: existential after a universal whose name differs from its internal number (crashed: free(): invalid pointer)
+p cnf 3 2
+e 2 0
+a 3 0
+e 1 0
+2 0
+3 0

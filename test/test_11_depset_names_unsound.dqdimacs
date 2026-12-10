@@ -1,0 +1,7 @@
+c B15: true formula (2 copies 1); dependency set of 2 held the external name 1 (= the existential 3), so UR of 1 passed and the proof was VERIFIED
+p cnf 3 2
+e 3 0
+a 1 0
+e 2 0
+1 -2 0
+-1 2 0

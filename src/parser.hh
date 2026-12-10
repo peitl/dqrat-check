@@ -85,6 +85,11 @@ namespace DQRATCheck {
 			exit(1);
 		}
 
+		inline void undeclared_dependency_error(int32_t variable) {
+			std::cerr << error_header << "Variable " << variable << " in a dependency list at line " << current_line << " is not a universal variable declared before" << std::endl;
+			exit(1);
+		}
+
 		inline void duplicate_variable_error(int32_t variable) {
 			std::cerr << error_header << "Duplicate variable " << variable << " at line " << current_line << std::endl;
 			exit(1);
