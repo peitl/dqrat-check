@@ -67,6 +67,14 @@ namespace DQRATCheck {
 	// propagation derives a conflict.
 	bool WatchedLiteralPropagator::addUnit(Literal l) {
 		unit_count[l]++;
+		// units are not watched, so propagate() cannot see a clash with an
+		// assigned literal: check here instead of overwriting the assignment
+		if (satisfied(~l)) {
+			return false;
+		}
+		if (satisfied(l)) {
+			return true;
+		}
 		enqueue(l);
 		return propagate() == CRef_Undef;
 	}

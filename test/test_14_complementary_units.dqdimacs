@@ -1,0 +1,6 @@
+c complementary unit clauses: the formula is unsat by unit propagation (FAILED while addUnit
+c overwrote the assignment instead of reporting the clash)
+p cnf 1 2
+e 1 0
+-1 0
+1 0
