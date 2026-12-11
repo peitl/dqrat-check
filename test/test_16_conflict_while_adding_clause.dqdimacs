@@ -1,0 +1,11 @@
+c unit propagation refutes the formula only once the last clause is added:
+c 3 gives -1 (last clause), then -2, then 4 and -4. addConstraint returned
+c "bool && CRef", which is true for (almost) every conflict, so the conflict
+c was lost and the empty clause was not RUP (FAILED before, VERIFIED now)
+p cnf 4 5
+e 1 2 3 4 0
+4 2 0
+-4 2 0
+3 0
+-2 1 0
+-3 -1 0

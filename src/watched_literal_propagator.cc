@@ -58,7 +58,7 @@ namespace DQRATCheck {
 			constraints_watched_by[toInt(constraint[0])].push_back(constraint_reference);
 			constraints_watched_by[toInt(constraint[1])].push_back(constraint_reference);
 			bool watcher_changed;
-			return updateWatchedLiterals(constraint_database.getConstraint(constraint_reference), constraint_reference, watcher_changed) && propagate();
+			return updateWatchedLiterals(constraint_database.getConstraint(constraint_reference), constraint_reference, watcher_changed) && propagate() == CRef_Undef;
 		}
 	}
 

@@ -13,3 +13,4 @@ test_12_dline_names_unsound FAILED
 test_13_extension_depends_on_existential UNKNOWN
 test_14_complementary_units VERIFIED
 test_15_dqratu_adds_reduced_clause VERIFIED
+test_16_conflict_while_adding_clause VERIFIED
