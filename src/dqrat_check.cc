@@ -220,6 +220,10 @@ namespace DQRATCheck {
 			  } else {
 				  if (check_DQRATU(lits, pivot)) {
 					  statistics.lemmas_of_type[DQRATU]++;
+					  // add the reduced clause, without the pivot (as for UR)
+					  std::vector<Literal>::iterator pivot_idx = std::lower_bound(lits.begin(), lits.end(), pivot);
+					  std::swap(*pivot_idx, lits.back());
+					  lits.pop_back();
 					  CRef cref = dqbf.addConstraint(lits);
 					  if (cref == CRef_Undef) {
 						  report = {VERIFIED, line_ctr, {}};

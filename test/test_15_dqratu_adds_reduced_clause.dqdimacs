@@ -1,0 +1,9 @@
+c universal reduction justified by DQRATU (not UR: 2 and 3 depend on 1, but
+c no clause contains -1) must add the reduced clause (2 3), not the input
+c clause (1 2 3) again; the empty clause is RUP only with (2 3)
+p cnf 3 3
+a 1 0
+e 2 3 0
+1 2 3 0
+-2 0
+-3 0
