@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run every paired test and diff against test/expected.txt.
+# Run every paired test and diff against test/expected.txt; the exit code
+# must match the verdict too (0 VERIFIED, 1 FAILED, 2 UNKNOWN).
 # Exit 0 if all match, 1 otherwise.
 
 set -u
@@ -14,11 +15,19 @@ fi
 fail=0
 while read -r name expected; do
     [ -z "$name" ] && continue
-    actual=$("$bin" "test/$name.dqdimacs" "test/$name.dqrat" 2>&1 | awk '/^s /{print $2; exit}')
-    if [ "$actual" = "$expected" ]; then
+    output=$("$bin" "test/$name.dqdimacs" "test/$name.dqrat" 2>&1)
+    code=$?
+    actual=$(printf '%s\n' "$output" | awk '/^s /{print $2; exit}')
+    case "$expected" in
+        VERIFIED) expected_code=0 ;;
+        UNKNOWN)  expected_code=2 ;;
+        *)        expected_code=1 ;;
+    esac
+    if [ "$actual" = "$expected" ] && [ "$code" = "$expected_code" ]; then
         printf '  ok  %-40s %s\n' "$name" "$actual"
     else
-        printf 'FAIL  %-40s got %s, expected %s\n' "$name" "$actual" "$expected"
+        printf 'FAIL  %-40s got %s (exit %s), expected %s (exit %s)\n' \
+            "$name" "$actual" "$code" "$expected" "$expected_code"
         fail=1
     fi
 done < test/expected.txt

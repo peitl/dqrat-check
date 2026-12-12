@@ -19,3 +19,11 @@ The compiled `dqrat-check` binary is at `build/src/dqrat-check`.
 ## Usage
 
 `dqrat-check <formula.dqdimcas> <proof.dqrat>` 
+
+The verdict is the line starting with `s` (`s VERIFIED`, `s FAILED` or `s UNKNOWN`), and the exit code matches it:
+
+| exit code | meaning |
+|-----------|---------|
+| 0 | `s VERIFIED`: the proof is valid (or the formula is found unsatisfiable while reading it) |
+| 1 | `s FAILED`: the proof is invalid; also any error (bad arguments, missing file, parse error) |
+| 2 | `s UNKNOWN`: all lemmas are correct, but the proof derives no conflict |

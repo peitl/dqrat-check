@@ -5,6 +5,13 @@
 
 using std::string;
 
+/* Exit codes: 0 if the proof is VERIFIED (or the formula is found unsat while
+   reading it), 1 if the check FAILED or on an error (bad arguments, missing
+   file, parse error), 2 if the proof is UNKNOWN (correct lemmas, no conflict). */
+const int EXIT_VERIFIED = 0;
+const int EXIT_FAILED = 1;
+const int EXIT_UNKNOWN = 2;
+
 int main(int argc, char** argv) {
 	clock_t clock_begin = clock();
 	string formula_filename = "";
@@ -34,6 +41,7 @@ int main(int argc, char** argv) {
 	//std::cout << proof_filename << std::endl;
 	DQRATCheck::DQRATCheck checker = DQRATCheck::DQRATCheck();
 	checker.readDQBF(formula_filename);
+	int exit_code = EXIT_FAILED;
 	if (checker.read_result == DQRATCheck::FORMULA_NOT_EXISTS) {
 		std::cout << "c file " << formula_filename << " not found" << std::endl;
 	} else if (checker.read_result == DQRATCheck::READ) {
@@ -108,14 +116,20 @@ int main(int argc, char** argv) {
 				break;
 		}
 		checker.printResult();
+		if (checker.report.result == DQRATCheck::VERIFIED) {
+			exit_code = EXIT_VERIFIED;
+		} else if (checker.report.result == DQRATCheck::UNKNOWN) {
+			exit_code = EXIT_UNKNOWN;
+		}
 	} else if (checker.read_result == DQRATCheck::UNSAT) {
 		std::cout << "c formula found unsat during reading in" << std::endl;
 		std::cout << "s VERIFIED" << std::endl;
+		exit_code = EXIT_VERIFIED;
 	}
 
 	clock_t clock_end = clock();
 	double dur = (double)(clock_end - clock_begin) / CLOCKS_PER_SEC;
 
 	std::cout << "c DQRAT-check time: " <<  dur << std::endl;
-	return 0;
+	return exit_code;
 }
