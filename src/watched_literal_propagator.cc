@@ -39,7 +39,12 @@ namespace DQRATCheck {
 					//++checker.statistics.spurious_watch_events;
 					watcher_changed = true;
 				}
-				if (!watcher_changed) {
+				// Keep the record exactly when the literal being propagated still
+				// watches the constraint. updateWatchedLiterals may move either
+				// watch, and watcher_changed does not say which: when it moved
+				// the other watch but not this one, dropping the record lost
+				// this watch for good.
+				if (constraintIsWatchedByLiteral(constraint, watcher)) {
 					*j++ = constraint_reference;
 				}
 			}

@@ -1,0 +1,16 @@
+c from a qrp2rup QRAT proof (QBFLIB semaphore_5, minimized). Line 2 of the
+c proof propagates the universal 4 through 4 -11 -10 -9; updateWatchedLiterals
+c moved that clause's other watch, but propagate() dropped the record of the
+c literal it was propagating, which still watched the clause. From then on
+c the clause missed propagations: line 4 is RUP with the formula alone
+c (-4 6 9 10: -11 by 4 -11 -10 -9, conflict in -6 11 -10 -9) but was
+c FAILED. Now every lemma is accepted; the proof has no empty clause (UNKNOWN).
+p cnf 11 5
+e 1 0
+a 2 3 4 5 6 0
+e 7 8 9 10 11 0
+-3 11 10 0
+-11 10 -9 7 0
+-6 11 -10 -9 0
+4 -11 -10 -9 0
+2 -8 -7 0
