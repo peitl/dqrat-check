@@ -38,9 +38,10 @@ namespace DQRATCheck {
 
 		string token;
 
-		// discard leading comment lines
+		// discard leading comment lines; a comment line starts with c, possibly
+		// followed by more c's or other text without a space ("cccc", "c#")
 		ifs >> token;
-		while (token == "c") {
+		while (!token.empty() && token[0] == 'c') {
 			getline(ifs, token);
 			ifs >> token;
 		}
