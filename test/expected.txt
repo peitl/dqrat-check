@@ -16,3 +16,4 @@ test_15_dqratu_adds_reduced_clause VERIFIED
 test_16_conflict_while_adding_clause VERIFIED
 test_17_watch_lost_when_other_watch_moves UNKNOWN
 test_18_comment_line_of_cs VERIFIED
+test_19_duplicate_literal_in_clause UNKNOWN

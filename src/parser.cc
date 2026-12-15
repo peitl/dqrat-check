@@ -163,6 +163,10 @@ namespace DQRATCheck {
 				}
 				clauses_seen++;
 				sort(temp_clause.begin(), temp_clause.end());
+				/* A literal may be repeated in a clause (QBFLIB NuSMV_diam/Semaphore
+				   has "105 105"). Keep one copy: two copies can take both watches, and
+				   the clause is then not seen as unit when it is. */
+				temp_clause.erase(unique(temp_clause.begin(), temp_clause.end()), temp_clause.end());
 				/* Tautological clauses are kept, not dropped: UR rejects them on a
 				   tautological pivot (dqrat_check.cc), but DQRATU can soundly reduce
 				   them (justified by RUP), and dropping would make Del/UR/DQRATU

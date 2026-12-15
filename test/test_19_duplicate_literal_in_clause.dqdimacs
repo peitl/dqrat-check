@@ -1,0 +1,12 @@
+c clauses 3 and 4 repeat a literal (7 7, -7 -7), as in QBFLIB NuSMV_diam/Semaphore;
+c minimized from semaphore_5. The lemma -1 2 3 5 is RUP: its negation gives 4
+c (clause 1), then 6 (clause 2), then 7 (clause 3), and clause 4 is false.
+c With the repeated literal kept twice, the lemma was rejected. No empty
+c clause follows: the verdict is UNKNOWN.
+p cnf 7 4
+a 1 2 3 0
+e 4 5 6 7 0
+3 5 4 0
+3 6 5 -4 0
+2 7 7 -6 5 -4 0
+-1 -7 -7 -6 5 -4 0
